@@ -4,11 +4,9 @@ import java.text.DecimalFormat;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 
-import org.springframework.beans.factory.annotation.Autowired;
-
-import com.skhynix.dmr.noise.service.LibReaderService;
-import com.skhynix.dmr.noise.service.LibWriteService;
-import com.skhynix.dmr.noise.service.NoiseCornerService;
+import com.skhynix.dmr.noise.service.LibConverter;
+import com.skhynix.dmr.noise.service.PmnReader;
+import com.skhynix.dmr.noise.type.PmnMapKey;
 
 public class NoiseCorner {
 	String libNoiaA = ""; //1.1 pmn파일에서 추출하여 계산한 값
@@ -25,42 +23,47 @@ public class NoiseCorner {
     
     public static void main(String[] args) {
     	NoiseCorner noiseCorner = new NoiseCorner();
-    	noiseCorner.extraPMNFile();
-    	noiseCorner.extraLIBFile();
-    	noiseCorner.writeLIBFile();
+    	String minPath = "C:\\test\\nhvs18_min.pmn";
+		String medPath = "C:\\test\\nhvs18_med.pmn";
+		String maxPath = "C:\\test\\nhvs18_max.pmn";
+    	PmnReader pmn = noiseCorner.extraPMNFile(minPath, medPath, maxPath);
+    	
+    	String libPath = "C:\\test\\HL110LP_V0.4.0_nch.LIB";
+    	noiseCorner.extraLIBFile(libPath, pmn);
+    	// noiseCorner.writeLIBFile();
     	
     }
     
-    private void writeLIBFile(){
+    private void extraLIBFile(String libPath, PmnReader pmn){
     	try {
-    		LibWriteService libWrite = new LibWriteService("C:\\test\\HL110LP_V0.4.0_nch.LIB");
-    		libWrite.write();
-			
-		} catch (Exception e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-    }
-    
-    private void extraLIBFile(){
-    	try {
-    		LibReaderService libRead = new LibReaderService("C:\\test\\HL110LP_V0.4.0_nch.LIB");
-
-			
-			HashMap<String, String> libNoi =libRead.extra();
-			
-			System.out.println("::::::::::::::::::::::::::::::::::::");
-			String libNoiA = libNoi.get("+ noia_nch = '");
-			String libNoiB = libNoi.get("+ noib_nch = '");
-			String libNoiC = libNoi.get("+ noic_nch = '");
-			//////////////////////////////////////////////////////////
-			System.out.println("libNoiA:::::::::::::::::::::"+libNoiA);
-			System.out.println("libNoiB:::::::::::::::::::::"+libNoiB);
-			System.out.println("libNoic:::::::::::::::::::::"+libNoiC);
-			
-			String noia_nch = libRead.replaceNch(libNoiA,libNoiaA,libNoibA);
-			String noib_nch = libRead.replaceNch(libNoiB,libNoiaB,libNoibB);
-			String noic_nch = libRead.replaceNch(libNoiC,libNoiaC,libNoibC);
+    		// Read => 어떤 파일
+    		// readLine 읽으면서 변경할 값이 있으면 replace 하고 => 무엇을 어떻게 변경할지
+    		// BufferWriter 추가를 함
+    		// 파일로도 저장하고 => 어떤 파일로 저장할 것인가
+    		// DB에도 저장하고
+    		
+    		LibConverter libConverter = new LibConverter(libPath);
+    		libConverter.process(pmn);
+    		
+    		
+    		
+			/*
+			 * LibReaderService libRead = new LibReaderService(libPath);
+			 * 
+			 * HashMap<String, String> libNoi =libRead.extra();
+			 * 
+			 * System.out.println("::::::::::::::::::::::::::::::::::::"); String libNoiA =
+			 * libNoi.get("+ noia_nch = '"); String libNoiB = libNoi.get("+ noib_nch = '");
+			 * String libNoiC = libNoi.get("+ noic_nch = '");
+			 * //////////////////////////////////////////////////////////
+			 * System.out.println("libNoiA:::::::::::::::::::::"+libNoiA);
+			 * System.out.println("libNoiB:::::::::::::::::::::"+libNoiB);
+			 * System.out.println("libNoic:::::::::::::::::::::"+libNoiC);
+			 * 
+			 * String noia_nch = libRead.replaceNch(libNoiA,libNoiaA,libNoibA); String
+			 * noib_nch = libRead.replaceNch(libNoiB,libNoiaB,libNoibB); String noic_nch =
+			 * libRead.replaceNch(libNoiC,libNoiaC,libNoibC);
+			 */
 						
 			
 		} catch (Exception e) {
@@ -68,49 +71,20 @@ public class NoiseCorner {
 			e.printStackTrace();
 		}
     }
-    private void extraPMNFile() {
+    private PmnReader extraPMNFile(String minPath, String medPath, String maxPath) {
+    	PmnReader pmn = null;
     	try {
-    		NoiseCornerService pmnMin = new NoiseCornerService("C:\\test\\nhvs18_min.pmn");
-    		NoiseCornerService pmnMed = new NoiseCornerService("C:\\test\\nhvs18_med.pmn");
-    		NoiseCornerService pmnMax = new NoiseCornerService("C:\\test\\nhvs18_max.pmn");
-
-			
-			HashMap<String, Double> noiMin =pmnMin.extra();
-			HashMap<String, Double> noiMed =pmnMed.extra();
-			HashMap<String, Double> noiMax =pmnMax.extra();
-			
-			Double pmnMinA = noiMin.get("+NOIA");
-			Double pmnMinB = noiMin.get("+NOIB");
-			Double pmnMinC = noiMin.get("+NOIC");
-			
-			Double pmnMedA = noiMed.get("+NOIA");
-			Double pmnMedB = noiMed.get("+NOIB");
-			Double pmnMedC = noiMed.get("+NOIC");
-			
-			Double pmnMaxA = noiMax.get("+NOIA");
-			Double pmnMaxB = noiMax.get("+NOIB");
-			Double pmnMaxC = noiMax.get("+NOIC");
-			
+    		pmn = new PmnReader(minPath, medPath, maxPath);
+    		
 			//a,b값을 구하기
-			libNoiaA = String.format("%.4E",pmnMedA - pmnMinA);
-			libNoiaB = String.format("%.4E",pmnMedB - pmnMinB);
-			libNoiaC = String.format("%.4E",pmnMedC - pmnMinC);
+			libNoiaA = pmn.getLibNoiA(PmnMapKey.A);
+			libNoiaB = pmn.getLibNoiA(PmnMapKey.B);
+			libNoiaC = pmn.getLibNoiA(PmnMapKey.C);
 			
-			libNoibA = String.format("%.4E",pmnMaxA - pmnMedA);
-			libNoibB = String.format("%.4E",pmnMaxB - pmnMedB);
-			libNoibC = String.format("%.4E",pmnMaxC - pmnMedC);
+			libNoibA = pmn.getLibNoiB(PmnMapKey.A);
+			libNoibB = pmn.getLibNoiB(PmnMapKey.B);
+			libNoibC = pmn.getLibNoiB(PmnMapKey.C);
 			
-			System.out.println("pmnMin::NOIA::"+pmnMinA);
-			System.out.println("pmnMin::NOIB::"+pmnMinB);
-			System.out.println("pmnMin::NOIC::"+pmnMinC);
-			
-			System.out.println("pmnMed::NOIA::"+pmnMedA);
-			System.out.println("pmnMed::NOIB::"+pmnMedB);
-			System.out.println("pmnMed::NOIC::"+pmnMedC);
-			
-			System.out.println("pmnMax::NOIA::"+pmnMaxA);
-			System.out.println("pmnMax::NOIB::"+pmnMaxB);
-			System.out.println("pmnMax::NOIC::"+pmnMaxC);
 			///////////////////////////////////////////////////////////
 			System.out.println("::::::::::::::::::::::::::::::::::::");
 			System.out.println("libNoiaA::"+libNoiaA);
@@ -132,5 +106,6 @@ public class NoiseCorner {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+    	return pmn;
     }
 }
