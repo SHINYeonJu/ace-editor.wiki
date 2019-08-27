@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.skhynix.dmr.noise.service.LibReaderService;
+import com.skhynix.dmr.noise.service.LibWriteService;
 import com.skhynix.dmr.noise.service.NoiseCornerService;
 
 public class NoiseCorner {
@@ -19,15 +20,28 @@ public class NoiseCorner {
 	String libNoibC = "";
 	
 	String noia_nch = ""; //1-1 치환문자열
-//	String noib_nch = "";
+	String noib_nch = "";
 	String noic_nch = "";
     
     public static void main(String[] args) {
     	NoiseCorner noiseCorner = new NoiseCorner();
     	noiseCorner.extraPMNFile();
     	noiseCorner.extraLIBFile();
+    	noiseCorner.writeLIBFile();
     	
     }
+    
+    private void writeLIBFile(){
+    	try {
+    		LibWriteService libWrite = new LibWriteService("C:\\test\\HL110LP_V0.4.0_nch.LIB");
+    		libWrite.write();
+			
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+    }
+    
     private void extraLIBFile(){
     	try {
     		LibReaderService libRead = new LibReaderService("C:\\test\\HL110LP_V0.4.0_nch.LIB");
