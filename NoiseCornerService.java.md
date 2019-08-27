@@ -64,7 +64,7 @@ public class NoiseCornerService {
 	}
 	
 	private Double refineValue(String str) {
-		BigDecimal bd = new BigDecimal(str).setScale(5, RoundingMode.FLOOR);
+		BigDecimal bd = new BigDecimal(str);
 		Double origin = bd.doubleValue();
 		return origin;
 	}
