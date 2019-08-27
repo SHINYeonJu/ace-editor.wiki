@@ -1,7 +1,11 @@
 package com.skhynix.dmr.noise.service;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -62,9 +66,9 @@ public class LibReaderService {
 		}
 		return map;
 	}
-	
+
 	public String replaceNch(String oldStr, String a, String b) {
-		String result = "";
+		String result = oldStr;
 		System.out.println("===========================");
 		System.out.println("replaceNch str::"+oldStr);
 		System.out.println("replaceNch a::"+a);
