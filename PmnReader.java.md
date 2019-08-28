@@ -24,6 +24,10 @@ public class PmnReader {
 		this.maxMap = this.extra(maxPath);
 	}
 	
+	public String getMed(PmnMapKey key) {
+		return String.format("%.4E", this.medMap.get(key));
+	}
+	
 	public String getLibNoiA(PmnMapKey key) {
 		Double med = this.medMap.get(key);
 		Double min = this.minMap.get(key);
