@@ -30,7 +30,6 @@ public class NoiseCorner {
     	
     	String libPath = "C:\\test\\HL110LP_V0.4.0_nch.LIB";
     	noiseCorner.extraLIBFile(libPath, pmn);
-    	// noiseCorner.writeLIBFile();
     	
     }
     
@@ -44,28 +43,6 @@ public class NoiseCorner {
     		
     		LibConverter libConverter = new LibConverter(libPath);
     		libConverter.process(pmn);
-    		
-    		
-    		
-			/*
-			 * LibReaderService libRead = new LibReaderService(libPath);
-			 * 
-			 * HashMap<String, String> libNoi =libRead.extra();
-			 * 
-			 * System.out.println("::::::::::::::::::::::::::::::::::::"); String libNoiA =
-			 * libNoi.get("+ noia_nch = '"); String libNoiB = libNoi.get("+ noib_nch = '");
-			 * String libNoiC = libNoi.get("+ noic_nch = '");
-			 * //////////////////////////////////////////////////////////
-			 * System.out.println("libNoiA:::::::::::::::::::::"+libNoiA);
-			 * System.out.println("libNoiB:::::::::::::::::::::"+libNoiB);
-			 * System.out.println("libNoic:::::::::::::::::::::"+libNoiC);
-			 * 
-			 * String noia_nch = libRead.replaceNch(libNoiA,libNoiaA,libNoibA); String
-			 * noib_nch = libRead.replaceNch(libNoiB,libNoiaB,libNoibB); String noic_nch =
-			 * libRead.replaceNch(libNoiC,libNoiaC,libNoibC);
-			 */
-						
-			
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
